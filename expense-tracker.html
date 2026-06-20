@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Expenses">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Daily Expense Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="expense-tracker.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="install-card" id="installCard" hidden>
+      <div>
+        <strong>Install Daily Expenses</strong>
+        <span>Save it to your phone home screen for quick daily tracking.</span>
+      </div>
+      <button class="primary compact-button" id="installBtn" type="button">Install</button>
+    </section>
+
+    <section class="topbar" aria-label="Expense summary">
+      <div>
+        <p class="eyebrow">Personal ledger</p>
+        <h1>Daily Expenses</h1>
+      </div>
+      <div class="top-actions">
+        <label class="currency-label">
+          Currency
+          <select id="currencyCode" aria-label="Currency">
+            <option value="INR">INR</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="JPY">JPY</option>
+            <option value="CAD">CAD</option>
+            <option value="AUD">AUD</option>
+          </select>
+        </label>
+        <button class="icon-button" id="seedBtn" type="button" title="Load sample data" aria-label="Load sample data">
+          <span aria-hidden="true">+</span>
+        </button>
+        <button class="icon-button" id="exportBtn" type="button" title="Export CSV" aria-label="Export CSV">
+          <span aria-hidden="true">CSV</span>
+        </button>
+        <button class="icon-button danger" id="clearBtn" type="button" title="Clear all expenses" aria-label="Clear all expenses">
+          <span aria-hidden="true">x</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="metric-grid" aria-label="Key spending metrics">
+      <article class="metric">
+        <span>Today</span>
+        <strong id="todayTotal">$0.00</strong>
+      </article>
+      <article class="metric">
+        <span>This month</span>
+        <strong id="monthTotal">$0.00</strong>
+      </article>
+      <article class="metric">
+        <span>Top category</span>
+        <strong id="topCategory">None</strong>
+      </article>
+      <article class="metric">
+        <span>Peak time</span>
+        <strong id="peakTime">None</strong>
+      </article>
+    </section>
+
+    <section class="workspace">
+      <form class="panel entry-panel" id="expenseForm">
+        <div class="panel-heading">
+          <h2>Add expense</h2>
+          <span id="formMode">New</span>
+        </div>
+
+        <label>
+          Amount
+          <input id="amount" name="amount" type="number" min="0.01" step="0.01" required placeholder="24.50">
+        </label>
+
+        <label>
+          Category
+          <select id="category" name="category" required>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Bills">Bills</option>
+            <option value="Health">Health</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Education">Education</option>
+            <option value="Travel">Travel</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+
+        <label>
+          Place or note
+          <input id="note" name="note" type="text" maxlength="80" required placeholder="Cafe, ride, grocery">
+        </label>
+
+        <div class="split-fields">
+          <label>
+            Date
+            <input id="date" name="date" type="date" required>
+          </label>
+          <label>
+            Time
+            <input id="time" name="time" type="time" required>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button class="primary" type="submit" id="submitBtn">Add</button>
+          <button class="secondary" type="button" id="cancelEditBtn" hidden>Cancel</button>
+        </div>
+      </form>
+
+      <section class="analysis">
+        <div class="panel controls-panel">
+          <div class="filter-group" role="group" aria-label="Date range">
+            <button class="filter active" data-range="all" type="button">All</button>
+            <button class="filter" data-range="today" type="button">Today</button>
+            <button class="filter" data-range="week" type="button">Week</button>
+            <button class="filter" data-range="month" type="button">Month</button>
+          </div>
+          <label class="search-label">
+            Search
+            <input id="search" type="search" placeholder="category, place, note">
+          </label>
+        </div>
+
+        <section class="insight-grid">
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <h2>Spending by category</h2>
+              <span id="categoryTotal">$0.00</span>
+            </div>
+            <div id="categoryChart" class="bar-list"></div>
+          </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <h2>Spending by time</h2>
+              <span id="hourTotal">$0.00</span>
+            </div>
+            <div id="hourChart" class="bar-list compact"></div>
+          </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <h2>Frequent places</h2>
+              <span id="placeTotal">0 entries</span>
+            </div>
+            <div id="placeChart" class="bar-list"></div>
+          </article>
+
+          <article class="panel chart-panel">
+            <div class="panel-heading">
+              <h2>Days of week</h2>
+              <span id="dayTotal">$0.00</span>
+            </div>
+            <div id="dayChart" class="bar-list compact"></div>
+          </article>
+        </section>
+
+        <section class="panel table-panel">
+          <div class="panel-heading">
+            <h2>Expense history</h2>
+            <span id="entryCount">0 entries</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Category</th>
+                  <th>Place or note</th>
+                  <th class="amount-cell">Amount</th>
+                  <th class="action-cell">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expenseRows"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="emptyState">
+            <strong>No expenses yet</strong>
+            <span>Add your first expense or load sample data.</span>
+          </div>
+        </section>
+      </section>
+    </section>
+  </main>
+
+  <script src="expense-tracker.js"></script>
+</body>
+</html>

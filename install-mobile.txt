@@ -1,0 +1,18 @@
+Daily Expense Tracker - mobile install
+
+This is now a Progressive Web App. To install it on a phone, put the files on any HTTPS website, then open expense-tracker.html in your mobile browser.
+
+Android Chrome:
+1. Open the hosted app URL.
+2. Tap the Install button in the app, or open the browser menu.
+3. Tap Add to Home screen or Install app.
+
+iPhone Safari:
+1. Open the hosted app URL in Safari.
+2. Tap Share.
+3. Tap Add to Home Screen.
+
+Important:
+- Opening the file directly from phone storage will run the tracker, but most phones will not allow home-screen installation or offline caching from a local file.
+- For proper install behavior, serve it over HTTPS. GitHub Pages, Netlify, Vercel, Firebase Hosting, or any HTTPS web host will work.
+- Your expense data is stored on the device in that browser's local storage.
